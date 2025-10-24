@@ -9,7 +9,7 @@ export function formatPriceBDT(amount: number | undefined | null): string {
   if (amount == null || isNaN(amount)) return 'Tk 0'
 
   return (
-    'Tk ' +
+    '৳ ' +
     amount.toLocaleString('en-US', {
       minimumFractionDigits: 0
     })

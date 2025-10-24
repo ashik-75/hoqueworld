@@ -158,7 +158,7 @@ export default function CheckoutOrder() {
   }
 
   return (
-    <div className="w-full flex gap-10 flex-col lg:flex-row">
+    <div className="w-full flex gap-10 flex-col lg:flex-row bg-white p-5 sm:p-10">
       {/* Here is the payment or billing address */}
       <aside className="max-lg:border-t order-2 sm:order-1 flex-1 border-dotted border-stone-200 max-lg:pt-5">
         <div className="mt-3">
@@ -379,11 +379,11 @@ export default function CheckoutOrder() {
         </ul>
 
         <div className="flex py-1 text-sm">
-          <span className="flex flex-grow text-stone-400">Subtotal</span>
+          <span className="flex flex-grow text-stone-600">Subtotal</span>
           <p>{formatPriceBDT(getTotalPrice())}</p>
         </div>
         <div className="flex py-1 text-sm">
-          <span className="flex flex-grow text-stone-400">Shipping</span>
+          <span className="flex flex-grow text-stone-600">Shipping</span>
           <span>FREE</span>
         </div>
         <div className="flex py-1 text-sm border-t border-stone-300 pt-3 mt-3">

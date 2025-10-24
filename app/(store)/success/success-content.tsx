@@ -22,7 +22,7 @@ export default function SuccessPageContent() {
 
   return (
     <div className="text-center py-20 px-4 w-full max-w-xl mx-auto">
-      <div className="border rounded-md bg-lime-100 p-4">
+      <div className="border rounded-md bg-white p-4">
         <ClearCart order_number={order_number} />
         <h1 className="font-larken text-base">Thank you for your purchase!</h1>
         <p className="pt-5 text-xs">Your order has been confirmed.</p>

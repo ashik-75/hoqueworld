@@ -25,12 +25,12 @@ export default async function RelatedProducts({ product }: Props) {
 
   return (
     <footer className="border-t px-5 border-dotted border-stone-500">
-      <h1 className="text-xl py-4 font-larken">Related Products</h1>
+      <h1 className="text-xl py-4">Related Products</h1>
       <div className="flex gap-4 ">
         {products.map((product) => {
           return (
             <Link
-              className="w-[200px] inline-block"
+              className="w-[250px] inline-block shadow bg-white overflow-hidden rounded"
               href={`/products/${product.slug?.current}`}
               key={product._id}
             >
@@ -45,10 +45,12 @@ export default async function RelatedProducts({ product }: Props) {
                   />
                 </picture>
               </div>
-              <p className="line-clamp-2 text-sm pt-2">{product.name}</p>
-              <p className="py-2 text-xl font-light">
-                {formatPriceBDT(product.price)}
-              </p>
+              <div className="p-2">
+                <p className="line-clamp-2 text-sm pt-2">{product.name}</p>
+                <p className="py-2 text-xl font-light">
+                  {formatPriceBDT(product.price)}
+                </p>
+              </div>
             </Link>
           )
         })}

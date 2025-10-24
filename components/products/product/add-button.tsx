@@ -1,12 +1,17 @@
 'use client'
 
-import { GET_PRODUCT_QUERYResult, Product } from '@/sanity.types'
+import { Button } from '@/components/ui/button'
+import {
+  GET_PRODUCT_QUERYResult,
+  GET_PRODUCTS_QUERYResult,
+  Product
+} from '@/sanity.types'
 import { urlFor } from '@/sanity/lib/image'
 import useCartStore from '@/stores/cart.store'
 import { toast } from 'anni'
 
 type Props = {
-  product: GET_PRODUCT_QUERYResult
+  product: GET_PRODUCTS_QUERYResult[0] | GET_PRODUCT_QUERYResult
 }
 
 export default function AddButtonProduct({ product }: Props) {
@@ -17,7 +22,8 @@ export default function AddButtonProduct({ product }: Props) {
   const outOfStock = product.stock === 0
 
   return (
-    <button
+    <Button
+      variant={'outline'}
       disabled={outOfStock}
       onClick={() => {
         addItem(product as unknown as Product)
@@ -46,9 +52,9 @@ export default function AddButtonProduct({ product }: Props) {
           }
         )
       }}
-      className="py-2 font-black shrink-0 flex w-full justify-center gap-3 hover:scale-105 transition-transform disabled:opacity-50 disabled:pointer-events-none px-2 border border-zinc-600"
+      className="bg-sky-500 hover:bg-sky-600 hover:text-zinc-100 text-white rounded-full font-bold"
     >
       {outOfStock ? 'Out of stock' : 'Add to cart'}
-    </button>
+    </Button>
   )
 }

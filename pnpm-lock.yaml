@@ -27,7 +27,7 @@ importers:
         specifier: ^1.2.14
         version: 1.2.14(@types/react-dom@18.3.1)(@types/react@18.3.12)(react-dom@19.0.0-rc-66855b96-20241106(react@19.0.0-rc-66855b96-20241106))(react@19.0.0-rc-66855b96-20241106)
       '@radix-ui/react-slot':
-        specifier: ^1.1.0
+        specifier: ^1.2.3
         version: 1.2.3(@types/react@18.3.12)(react@19.0.0-rc-66855b96-20241106)
       '@react-email/components':
         specifier: ^0.5.7

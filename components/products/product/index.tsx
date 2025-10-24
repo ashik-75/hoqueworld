@@ -17,7 +17,7 @@ export default function ProductSlug({
     <div className="relative group flex flex-col gap-5 sm:flex-row group p-5">
       <GalleryProduct product={product} />
       <div className="sm:px-10">
-        <h1 className="text-3xl">{product.name}</h1>
+        <h1 className="text-xl sm:text-3xl">{product.name}</h1>
         <div className="flex flex-wrap gap-2 pt-3">
           {product.categories?.map((category) => (
             <Link
@@ -29,10 +29,10 @@ export default function ProductSlug({
             </Link>
           ))}
         </div>
-        <p className="py-4 text-3xl font-bold">
+        <p className="py-4 text-3xl text-sky-500 font-black">
           {formatPriceBDT(product.price)}
         </p>
-        <div className="space-y-2 w-[300px]">
+        <div className="w-[300px] flex gap-5">
           <AddButtonProduct product={product} />
           <BuyNowProduct product={product} />
         </div>
