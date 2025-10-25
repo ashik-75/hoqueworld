@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 export default function Footer() {
   return (
-    <div className="bg-zinc-900 min-h-[250px] px-5 py-10">
+    <div className="bg-slate-800 min-h-[250px] px-5 py-10">
       <div className="text-sm max-w-7xl mx-auto text-white">
         <div className="max-w-7xl mx-auto w-full">
           <div>
@@ -13,7 +13,7 @@ export default function Footer() {
                   Store Information
                 </h3>
                 <div className="space-y-2">
-                  <p>Pirhati-5841, Dhunat, Bogura</p>
+                  <p>Dhaka, Bangladesh</p>
                 </div>
               </div>
 

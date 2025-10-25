@@ -17,19 +17,19 @@ export default function ContactPage() {
           <div className="flex items-center justify-center space-x-3">
             <Mail className="w-6 h-6 text-zinc-800" />
             <Link
-              href="mailto:kowsera883@gmail.com"
+              href="mailto:hoqueworldinfo@gmail.com"
               className="text-lg text-zinc-800 hover:text-zinc-600 transition-colors"
             >
-              kowsera883@gmail.com
+              hoqueworldinfo@gmail.com
             </Link>
           </div>
           <div className="flex items-center justify-center space-x-3">
             <Phone className="w-6 h-6 text-zinc-800" />
             <Link
-              href="tel:+8801404431330"
+              href="tel:+8801958027303"
               className="text-lg text-zinc-800 hover:text-zinc-600 transition-colors"
             >
-              01767-535011
+              01958-027303
             </Link>
           </div>
         </div>

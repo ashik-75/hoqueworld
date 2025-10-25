@@ -12,7 +12,7 @@ const LeftHeader: FC<{ categories: Category[] }> = async ({ categories }) => {
           title="Ir a la página principal"
           height={70}
           width={70}
-          src="/jamuna_logo.png"
+          src="/hoque_logo.jpeg"
           alt="Store logo"
         />
       </Link>

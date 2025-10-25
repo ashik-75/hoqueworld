@@ -59,7 +59,7 @@ export default function ProductCard({
           </h2>
         </Link>
 
-        <p className="font-bold text-sky-500">
+        <p className="font-black text-sky-500">
           {formatPriceBDT(product.price)}
         </p>
 

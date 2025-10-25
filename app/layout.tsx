@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     description: 'Shop the latest electronics, gadgets, and tech accessories.',
     images: [
       {
-        url: '/og_image.png', // Add your OG image
+        url: '/hoque_og_image.png', // Add your OG image
         width: 1200,
         height: 630,
         alt: 'Jamuna Gadgets'
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Jamuna Gadgets',
     description: 'Shop the latest electronics and tech accessories',
-    images: ['/og_image.png']
+    images: ['/hoque_og_image.png']
   },
 
   robots: {
