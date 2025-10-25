@@ -4,6 +4,9 @@ import { GET_PRODUCTS_QUERYResult } from '@/sanity.types'
 import { getProducts } from '@/sanity/lib/products/getProducts'
 import { Suspense } from 'react'
 
+export const dynamic = 'force-dynamic' // Changed to dynamic
+export const revalidate = 60 // Revalidate every 10 seconds (or 0 for always fresh)
+
 export default async function ProductsPage({
   searchParams
 }: {
