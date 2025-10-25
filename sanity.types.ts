@@ -68,19 +68,15 @@ export type Geopoint = {
   alt?: number
 }
 
-export type Sale = {
+export type ShippingCharge = {
   _id: string
-  _type: 'sale'
+  _type: 'shippingCharge'
   _createdAt: string
   _updatedAt: string
   _rev: string
   title?: string
-  description?: string
-  discountAmount?: number
-  couponCode?: string
-  validFrom?: string
-  validUtil?: string
-  isActive?: boolean
+  price?: number
+  visible?: boolean
 }
 
 export type Order = {
@@ -90,17 +86,13 @@ export type Order = {
   _updatedAt: string
   _rev: string
   orderNumber?: string
-  clerkUserId?: string
   customerName?: string
-  customerEmail?: string
   customerPhone?: string
   paymentMethod?: string
   shippingAddress?: {
     name?: string
     phone?: string
-    district?: string
-    upazila?: string
-    street?: string
+    address?: string
   }
   products?: Array<{
     product?: {
@@ -112,6 +104,8 @@ export type Order = {
     quantity?: number
     _key: string
   }>
+  shippingCharge?: string
+  shippingPrice?: number
   totalPrice?: number
   currency?: string
   ammountDiscount?: number
@@ -316,7 +310,7 @@ export type AllSanitySchemaTypes =
   | SanityImageDimensions
   | SanityFileAsset
   | Geopoint
-  | Sale
+  | ShippingCharge
   | Order
   | Product
   | Category
@@ -361,19 +355,9 @@ export type ALL_POPULAR_CATEGORIES_QUERYResult = Array<{
   description?: string
 }>
 
-// Source: ./sanity/lib/collections/getAllCollections.ts
-// Variable: ALL_COLLECTIONS_QUERY
-// Query: *[_type == "collection"] | order(_createdAt desc)
-export type ALL_COLLECTIONS_QUERYResult = Array<never>
-
-// Source: ./sanity/lib/collections/getFourCollections.ts
-// Variable: FOUR_COLLECTIONS_QUERY
-// Query: *[_type == "collection"] | order(_editedAt asc)[0..3]
-export type FOUR_COLLECTIONS_QUERYResult = Array<never>
-
 // Source: ./sanity/lib/orders/getMyOrderByContact.ts
 // Variable: GET_MY_ORDERS_QUERY_BY_CONTACT
-// Query: *[_type == "order" && (        customerEmail == $customerEmail || customerPhone == $customerPhone      )] | order(_createdAt desc) {        ...,        products[] {          ...,          product->        }      }
+// Query: *[_type == "order" && (        orderNumber == $orderNumber || customerPhone == $customerPhone      )] | order(_createdAt desc) {        ...,        products[] {          ...,          product->        }      }
 export type GET_MY_ORDERS_QUERY_BY_CONTACTResult = Array<{
   _id: string
   _type: 'order'
@@ -381,17 +365,13 @@ export type GET_MY_ORDERS_QUERY_BY_CONTACTResult = Array<{
   _updatedAt: string
   _rev: string
   orderNumber?: string
-  clerkUserId?: string
   customerName?: string
-  customerEmail?: string
   customerPhone?: string
   paymentMethod?: string
   shippingAddress?: {
     name?: string
     phone?: string
-    district?: string
-    upazila?: string
-    street?: string
+    address?: string
   }
   products: Array<{
     product: {
@@ -460,6 +440,8 @@ export type GET_MY_ORDERS_QUERY_BY_CONTACTResult = Array<{
     quantity?: number
     _key: string
   }> | null
+  shippingCharge?: string
+  shippingPrice?: number
   totalPrice?: number
   currency?: string
   ammountDiscount?: number
@@ -477,17 +459,13 @@ export type GET_MY_ORDERS_QUERYResult = Array<{
   _updatedAt: string
   _rev: string
   orderNumber?: string
-  clerkUserId?: string
   customerName?: string
-  customerEmail?: string
   customerPhone?: string
   paymentMethod?: string
   shippingAddress?: {
     name?: string
     phone?: string
-    district?: string
-    upazila?: string
-    street?: string
+    address?: string
   }
   products: Array<{
     product: {
@@ -556,6 +534,8 @@ export type GET_MY_ORDERS_QUERYResult = Array<{
     quantity?: number
     _key: string
   }> | null
+  shippingCharge?: string
+  shippingPrice?: number
   totalPrice?: number
   currency?: string
   ammountDiscount?: number
@@ -777,16 +757,17 @@ export type TEN_PRODUCTS_QUERYResult = Array<{
 // Source: ./sanity/lib/sale/getActiveSaleByCouponCode.ts
 // Variable: ACTIVE_SALE_BY_COUPON_QUERY
 // Query: *[            _type == "sale"            && isActive == true            && couponCode == $couponCode        ] | order(validFrom desc) {            _id,            title,            description,            discountAmount,            couponCode,            validFrom,            validUtil,            isActive        }[0]
-export type ACTIVE_SALE_BY_COUPON_QUERYResult = {
+export type ACTIVE_SALE_BY_COUPON_QUERYResult = null
+
+// Source: ./sanity/lib/shipping/getShippingCharges.tsx
+// Variable: GET_SHIPPING_CHARGES_QUERY
+// Query: *[_type == "shippingCharge"]{      _id,      title,      price,      visible    } | order(price asc)
+export type GET_SHIPPING_CHARGES_QUERYResult = Array<{
   _id: string
   title: string | null
-  description: string | null
-  discountAmount: number | null
-  couponCode: string | null
-  validFrom: string | null
-  validUtil: string | null
-  isActive: boolean | null
-} | null
+  price: number | null
+  visible: boolean | null
+}>
 
 // Query TypeMap
 import '@sanity/client'
@@ -794,14 +775,13 @@ declare module '@sanity/client' {
   interface SanityQueries {
     '\n            *[_type == "category"  && visible == true] | order(name asc)\n        ': ALL_CATEGORIES_QUERYResult
     '\n            *[_type == "category" && visible == true] | order(_createdAt asc)[0..10]\n        ': ALL_POPULAR_CATEGORIES_QUERYResult
-    '\n            *[_type == "collection"] | order(_createdAt desc)\n        ': ALL_COLLECTIONS_QUERYResult
-    '\n              *[_type == "collection"] | order(_editedAt asc)[0..3]\n          ': FOUR_COLLECTIONS_QUERYResult
-    '\n      *[_type == "order" && (\n        customerEmail == $customerEmail || customerPhone == $customerPhone\n      )] | order(_createdAt desc) {\n        ...,\n        products[] {\n          ...,\n          product->\n        }\n      }\n    ': GET_MY_ORDERS_QUERY_BY_CONTACTResult
+    '\n      *[_type == "order" && (\n        orderNumber == $orderNumber || customerPhone == $customerPhone\n      )] | order(_createdAt desc) {\n        ...,\n        products[] {\n          ...,\n          product->\n        }\n      }\n    ': GET_MY_ORDERS_QUERY_BY_CONTACTResult
     '\n        *[_type == "order" && clerkUserId == $userId] | order(_createdAt desc) {\n            ...,\n            products[]{\n                ...,\n                product->\n            }\n        }\n    ': GET_MY_ORDERS_QUERYResult
     '\n    *[_type == "product" && slug.current == $slug][0]{\n      _id,\n      name,\n      slug,\n      price,\n      stock,\n      description,\n      images,\n      categories[]->{\n        _id,\n        slug,\n        title\n      }\n    }\n': GET_PRODUCT_QUERYResult
     '\n    *[_type == "product"]{\n      _id,\n      name,\n      slug,\n      images,\n      price,\n      stock,\n      description,\n      categories[]->{\n        slug,\n        title,\n      }\n    } | order(name asc)\n  ': GET_PRODUCTS_QUERYResult
     '\n   *[_type == "product" \n      && stock > 0 \n      && count(categories[_ref in *[_type == "category" \n      && slug.current in $categorySlugs]._id]) > 0\n    ]{\n          _id,\n          name,\n          slug,\n          images[0],\n          price,\n          stock\n      } | order(name asc)\n  ': GET_RELATED_PRODUCT_QUERYResult
     '\n              *[_type == "product"] | order(_createdAt desc)[0..9]\n          ': TEN_PRODUCTS_QUERYResult
     '\n        *[\n            _type == "sale"\n            && isActive == true\n            && couponCode == $couponCode\n        ] | order(validFrom desc) {\n            _id,\n            title,\n            description,\n            discountAmount,\n            couponCode,\n            validFrom,\n            validUtil,\n            isActive\n        }[0]\n        ': ACTIVE_SALE_BY_COUPON_QUERYResult
+    '\n    *[_type == "shippingCharge"]{\n      _id,\n      title,\n      price,\n      visible\n    } | order(price asc)\n  ': GET_SHIPPING_CHARGES_QUERYResult
   }
 }

@@ -1,24 +1,26 @@
 'use client'
-
 import { AskingQuestion } from '@/icons/asking-question'
 import { placeholderImage } from '@/lib/constant'
 import { formatPriceBDT } from '@/lib/utils'
 import { urlFor } from '@/sanity/lib/image'
 import useCartStore from '@/stores/cart.store'
+import { nanoid } from 'nanoid'
 import Link from 'next/link'
 import React, { useState } from 'react'
 import { BsArrowRight } from 'react-icons/bs'
 
-// Define the shipping address interface
-interface ShippingAddress {
-  name: string
-  phone: string
-  district: string
-  upazila: string
-  street: string
+interface ShippingCharge {
+  _id: string
+  title: string
+  price: number
+  visible: boolean
 }
 
-export default function CheckoutOrder() {
+interface CheckoutOrderProps {
+  shippingCharges: ShippingCharge[]
+}
+
+export default function CheckoutOrder({ shippingCharges }: CheckoutOrderProps) {
   const items = useCartStore((state) => state.items)
   const getTotalPrice = useCartStore((state) => state.getTotalPrice)
   const clearCart = useCartStore((state) => state.clearCart)
@@ -26,50 +28,95 @@ export default function CheckoutOrder() {
   const [isLoading, setIsLoading] = React.useState(false)
   const [isRedirecting, setIsRedirecting] = React.useState(false)
   const [paymentMethod, setPaymentMethod] = useState('')
-  const [contactNumber, setContactNumber] = React.useState('')
-  const [shippingAddress, setShippingAddress] = React.useState<ShippingAddress>(
-    {
-      name: '',
-      phone: '',
-      district: '',
-      upazila: '',
-      street: ''
-    }
+  const [selectedShipping, setSelectedShipping] = useState<string>(
+    shippingCharges.length > 0 ? shippingCharges[0]._id : ''
   )
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target
-    setShippingAddress((prev) => ({
-      ...prev,
-      [name]: value
-    }))
+  // Simplified form fields
+  const [fullName, setFullName] = useState('')
+  const [phoneNumber, setPhoneNumber] = useState('')
+  const [address, setAddress] = useState('')
+  const [phoneError, setPhoneError] = useState('')
+
+  // Validate phone number (11 digits)
+  const validatePhoneNumber = (phone: string) => {
+    const phoneRegex = /^[0-9]{11}$/
+    if (!phoneRegex.test(phone)) {
+      setPhoneError('Phone number must be exactly 11 digits')
+      return false
+    }
+    setPhoneError('')
+    return true
   }
 
-  // In your CheckoutOrder component
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.replace(/\D/g, '') // Only allow digits
+    setPhoneNumber(value)
+    if (value.length === 11) {
+      validatePhoneNumber(value)
+    }
+  }
+
+  // Get selected shipping charge price
+  const getShippingPrice = () => {
+    const selected = shippingCharges.find((s) => s._id === selectedShipping)
+    return selected ? selected.price : 0
+  }
+
+  // Calculate total with shipping
+  const getFinalTotal = () => {
+    return getTotalPrice() + getShippingPrice()
+  }
+
   const handleCheckout = async () => {
-    // Validate shipping address
-    if (
-      !shippingAddress.name ||
-      !shippingAddress.phone ||
-      !shippingAddress.district ||
-      !shippingAddress.upazila ||
-      !shippingAddress.street
-    ) {
-      alert('Please fill in all shipping address fields')
+    // Validate all required fields
+    if (!fullName.trim()) {
+      alert('Please enter your full name')
+      return
+    }
+
+    if (!phoneNumber.trim()) {
+      alert('Please enter your phone number')
+      return
+    }
+
+    if (!validatePhoneNumber(phoneNumber)) {
+      alert('Please enter a valid 11-digit phone number')
+      return
+    }
+
+    if (!address.trim()) {
+      alert('Please enter your address')
+      return
+    }
+
+    if (!paymentMethod) {
+      alert('Please select a payment method')
+      return
+    }
+
+    if (!selectedShipping) {
+      alert('Please select a shipping method')
       return
     }
 
     setIsLoading(true)
 
     try {
-      // Type the orderData explicitly
-      const orderNumber = Math.floor(100000 + Math.random() * 900000).toString()
+      const orderNumber = nanoid(10)
+      const selectedShippingCharge = shippingCharges.find(
+        (s) => s._id === selectedShipping
+      )
+
       const orderData = {
         orderNumber: orderNumber,
-        customerName: shippingAddress.name ?? 'Unknown',
-        customerPhone: contactNumber ?? 'Unknown',
-        clerkUserId: 'unknown',
-        shippingAddress: shippingAddress,
+        customerName: fullName,
+        customerPhone: phoneNumber,
+        shippingAddress: {
+          name: fullName,
+          phone: phoneNumber,
+          address: address
+        },
         products: items.map((item) => ({
           _key: crypto.randomUUID(),
           product: {
@@ -78,30 +125,24 @@ export default function CheckoutOrder() {
           },
           quantity: item.quantity
         })),
-        totalPrice: getTotalPrice(),
+        totalPrice: getFinalTotal(),
         currency: 'BDT',
         status: 'pending',
         orderDate: new Date().toISOString(),
-        paymentMethod: paymentMethod || 'cod'
+        paymentMethod: paymentMethod,
+        shippingCharge: selectedShippingCharge?.title || '',
+        shippingPrice: getShippingPrice()
       }
 
-      // Dynamic import of the server action
       const { createOrder } = await import('@/actions/createOrder')
-
-      // Create the order using server action
       const result = await createOrder(orderData)
 
       if (!result.success) {
         throw new Error(result.error || 'Failed to create order')
       }
 
-      // Set redirecting state BEFORE clearing cart
       setIsRedirecting(true)
-
-      // Clear the cart after successful order
       clearCart()
-
-      // Redirect to order confirmation page
       window.location.href = `/success?order_number=${orderNumber}`
     } catch (error) {
       console.error(error)
@@ -110,7 +151,6 @@ export default function CheckoutOrder() {
     }
   }
 
-  // Show loading state while redirecting
   if (isRedirecting) {
     return (
       <div className="py-20 flex flex-col items-center justify-center">
@@ -159,125 +199,117 @@ export default function CheckoutOrder() {
 
   return (
     <div className="w-full flex gap-10 flex-col lg:flex-row bg-white p-5 sm:p-10">
-      {/* Here is the payment or billing address */}
+      {/* Billing and Shipping Form */}
       <aside className="max-lg:border-t order-2 sm:order-1 flex-1 border-dotted border-stone-200 max-lg:pt-5">
         <div className="mt-3">
-          <h3 className="font-medium mb-3">Contact</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <h3 className="font-medium mb-3">Customer Information</h3>
+          <div className="space-y-3">
             <div>
-              <label className="block text-xs mb-1">Phone</label>
+              <label className="block text-xs mb-1">Full Name *</label>
               <input
                 type="text"
-                name="phone"
-                value={contactNumber}
-                onChange={(e) => setContactNumber(e.target.value)}
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
                 className="w-full p-2 border border-gray-300 bg-white outline-none rounded text-sm"
-                placeholder="Phone Number"
+                placeholder="Enter your full name"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs mb-1">Phone Number *</label>
+              <input
+                type="tel"
+                value={phoneNumber}
+                onChange={handlePhoneChange}
+                maxLength={11}
+                className={`w-full p-2 border ${phoneError ? 'border-red-500' : 'border-gray-300'} bg-white outline-none rounded text-sm`}
+                placeholder="01XXXXXXXXX (11 digits)"
+                required
+              />
+              {phoneError && (
+                <p className="text-red-500 text-xs mt-1">{phoneError}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs mb-1">Full Address *</label>
+              <textarea
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                rows={3}
+                className="w-full p-2 border border-gray-300 bg-white outline-none rounded text-sm resize-none"
+                placeholder="House/Flat, Street, Area, District"
+                required
               />
             </div>
           </div>
         </div>
 
-        <div className="mt-3">
-          <h3 className="font-medium mb-3">Shipping Address</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs mb-1">Name</label>
-              <input
-                type="text"
-                name="name"
-                value={shippingAddress.name}
-                onChange={handleInputChange}
-                className="w-full p-2 border border-gray-300 bg-white outline-none rounded text-sm"
-                placeholder="Full Name"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs mb-1">Phone</label>
-              <input
-                type="text"
-                name="phone"
-                value={shippingAddress.phone}
-                onChange={handleInputChange}
-                className="w-full p-2 border border-gray-300 bg-white outline-none rounded text-sm"
-                placeholder="Phone Number"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs mb-1">District</label>
-              <input
-                type="text"
-                name="district"
-                value={shippingAddress.district}
-                onChange={handleInputChange}
-                className="w-full p-2 border border-gray-300 bg-white outline-none rounded text-sm"
-                placeholder="District"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs mb-1">Upazila</label>
-              <input
-                type="text"
-                name="upazila"
-                value={shippingAddress.upazila}
-                onChange={handleInputChange}
-                className="w-full p-2 border border-gray-300 bg-white outline-none rounded text-sm"
-                placeholder="Upazila"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label className="block text-xs mb-1">Street Address</label>
-              <input
-                type="text"
-                name="street"
-                value={shippingAddress.street}
-                onChange={handleInputChange}
-                className="w-full p-2 border border-gray-300 bg-white outline-none rounded text-sm"
-                placeholder="Street Address"
-              />
+        {/* Shipping Method Section */}
+        {shippingCharges.length > 0 && (
+          <div className="mt-6 space-y-4">
+            <h3 className="font-medium">Shipping Method *</h3>
+            <div className="flex flex-col gap-3">
+              {shippingCharges.map((charge) => (
+                <label
+                  key={charge._id}
+                  className="flex items-center justify-between p-3 border border-gray-300 rounded cursor-pointer hover:border-lime-950 transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="shippingMethod"
+                      value={charge._id}
+                      checked={selectedShipping === charge._id}
+                      onChange={(e) => setSelectedShipping(e.target.value)}
+                      className="appearance-none w-3 h-3 rounded-full border border-gray-400 checked:bg-lime-950 checked:ring-2 checked:ring-offset-2 checked:ring-lime-950 checked:border-transparent transition-colors cursor-pointer bg-white"
+                    />
+                    <span className="text-sm">{charge.title}</span>
+                  </div>
+                  <span className="text-sm font-medium">
+                    {formatPriceBDT(charge.price)}
+                  </span>
+                </label>
+              ))}
             </div>
           </div>
-        </div>
+        )}
 
         {/* Payment Method Section */}
         <div className="mt-6 space-y-4">
-          <h3 className="font-medium">Payment Method</h3>
-          <div className="flex flex-col md:flex-row gap-4">
-            <label className="flex items-center gap-2 cursor-pointer">
+          <h3 className="font-medium">Payment Method *</h3>
+          <div className="flex flex-col gap-3">
+            <label className="flex items-center gap-2 cursor-pointer p-3 border border-gray-300 rounded hover:border-lime-950 transition-colors">
               <input
                 type="radio"
                 name="paymentMethod"
                 value="cod"
                 checked={paymentMethod === 'cod'}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                className="appearance-none w-2 h-2 rounded-full border border-gray-400 checked:bg-black checked:ring-2 checked:ring-offset-2 checked:ring-black checked:border-transparent transition-colors cursor-pointer bg-white"
+                className="appearance-none w-3 h-3 rounded-full border border-gray-400 checked:bg-lime-950 checked:ring-2 checked:ring-offset-2 checked:ring-lime-950 checked:border-transparent transition-colors cursor-pointer bg-white"
               />
-
               <span className="text-sm">Cash on Delivery</span>
             </label>
 
-            <label className="flex items-center gap-2 cursor-pointer">
+            <label className="flex items-center gap-2 cursor-pointer p-3 border border-gray-300 rounded hover:border-lime-950 transition-colors">
               <input
                 type="radio"
                 name="paymentMethod"
                 value="online"
                 checked={paymentMethod === 'online'}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                className="appearance-none w-2 h-2 rounded-full border border-gray-400 checked:bg-black checked:ring-2 checked:ring-offset-2 checked:ring-black checked:border-transparent transition-colors cursor-pointer bg-white"
+                className="appearance-none w-3 h-3 rounded-full border border-gray-400 checked:bg-lime-950 checked:ring-2 checked:ring-offset-2 checked:ring-lime-950 checked:border-transparent transition-colors cursor-pointer bg-white"
               />
               <span className="text-sm">Online Payment</span>
             </label>
           </div>
-          {paymentMethod === 'online' && (
-            <div className="text-sm">
-              <p>Pay with your bkash wallet</p>
-              <p>014044 XXXXXX - Merchant Account (Make Payment)</p>
 
-              <p>Put your order ID as reference number</p>
+          {paymentMethod === 'online' && (
+            <div className="text-sm bg-gray-50 p-3 rounded">
+              <p className="font-medium mb-1">Pay with your bKash wallet</p>
+              <p>01613930236 - Personal Account (Send Money - Bkash)</p>
+              <p className="mt-1">Put your order ID as reference number</p>
             </div>
           )}
         </div>
@@ -320,7 +352,7 @@ export default function CheckoutOrder() {
         </button>
       </aside>
 
-      {/* here is the products details */}
+      {/* Order Summary */}
       <div className="flex-1 order-1 sm:order-2">
         <ul className="flex flex-col w-full flex-grow divide-y divide-stone-700">
           {items.map((item) => {
@@ -378,17 +410,21 @@ export default function CheckoutOrder() {
           })}
         </ul>
 
-        <div className="flex py-1 text-sm">
+        <div className="flex py-1 text-sm mt-3">
           <span className="flex flex-grow text-stone-600">Subtotal</span>
           <p>{formatPriceBDT(getTotalPrice())}</p>
         </div>
         <div className="flex py-1 text-sm">
           <span className="flex flex-grow text-stone-600">Shipping</span>
-          <span>FREE</span>
+          <span>
+            {getShippingPrice() > 0
+              ? formatPriceBDT(getShippingPrice())
+              : 'FREE'}
+          </span>
         </div>
-        <div className="flex py-1 text-sm border-t border-stone-300 pt-3 mt-3">
+        <div className="flex py-1 text-sm border-t border-stone-300 pt-3 mt-3 font-medium">
           <span className="flex flex-grow text-black">Total</span>
-          <p>{formatPriceBDT(getTotalPrice())}</p>
+          <p>{formatPriceBDT(getFinalTotal())}</p>
         </div>
       </div>
     </div>

@@ -22,8 +22,8 @@ export const orderType = defineType({
     defineField({
       name: 'customerPhone',
       title: 'Customer Phone',
-      type: 'string'
-      // validation: (Rule) => Rule.required().email()
+      type: 'string',
+      validation: (Rule) => Rule.required()
     }),
     defineField({
       name: 'paymentMethod',
@@ -49,20 +49,8 @@ export const orderType = defineType({
           validation: (Rule) => Rule.required()
         }),
         defineField({
-          name: 'district',
-          title: 'District',
-          type: 'string',
-          validation: (Rule) => Rule.required()
-        }),
-        defineField({
-          name: 'upazila',
-          title: 'Upazila',
-          type: 'string',
-          validation: (Rule) => Rule.required()
-        }),
-        defineField({
-          name: 'street',
-          title: 'Street Address',
+          name: 'address',
+          title: 'Address',
           type: 'string',
           validation: (Rule) => Rule.required()
         })
@@ -109,20 +97,37 @@ export const orderType = defineType({
       ]
     }),
     defineField({
+      name: 'shippingCharge',
+      title: 'Shipping Method',
+      type: 'string',
+      description:
+        'Name of shipping method (e.g., "Inside Dhaka", "Outside Dhaka")',
+      validation: (Rule) => Rule.required()
+    }),
+    defineField({
+      name: 'shippingPrice',
+      title: 'Shipping Price',
+      type: 'number',
+      description: 'Cost of shipping',
+      validation: (Rule) => Rule.required().min(0)
+    }),
+    defineField({
       name: 'totalPrice',
       title: 'Total Price',
       type: 'number',
+      description: 'Subtotal + Shipping Price',
       validation: (Rule) => Rule.required().min(0)
     }),
     defineField({
       name: 'currency',
       title: 'Currency',
       type: 'string',
+      initialValue: 'BDT',
       validation: (Rule) => Rule.required()
     }),
     defineField({
       name: 'ammountDiscount',
-      title: 'Ammount Discount',
+      title: 'Amount Discount',
       type: 'number',
       validation: (Rule) => Rule.min(0)
     }),
@@ -130,6 +135,7 @@ export const orderType = defineType({
       name: 'status',
       title: 'Order Status',
       type: 'string',
+      initialValue: 'pending',
       options: {
         list: [
           {
@@ -153,7 +159,8 @@ export const orderType = defineType({
             value: 'cancelled'
           }
         ]
-      }
+      },
+      validation: (Rule) => Rule.required()
     }),
     defineField({
       name: 'orderDate',
@@ -168,12 +175,14 @@ export const orderType = defineType({
       amount: 'totalPrice',
       currency: 'currency',
       orderId: 'orderNumber',
-      phone: 'customerPhone'
+      phone: 'customerPhone',
+      status: 'status'
     },
     prepare(selection) {
-      const orderIdSinippet = `${selection.orderId.slice(0, 5)}...${selection.orderId.slice(-5)}}`
+      const orderIdSnippet = `${selection.orderId.slice(0, 5)}...${selection.orderId.slice(-5)}`
+
       return {
-        title: `${selection.name} (${orderIdSinippet})`,
+        title: `${selection.name} (${orderIdSnippet})`,
         subtitle: `${selection.amount} ${selection.currency} - ${selection.phone}`,
         media: BasketIcon
       }

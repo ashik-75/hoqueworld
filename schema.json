@@ -326,7 +326,7 @@
     }
   },
   {
-    "name": "sale",
+    "name": "shippingCharge",
     "type": "document",
     "attributes": {
       "_id": {
@@ -339,7 +339,7 @@
         "type": "objectAttribute",
         "value": {
           "type": "string",
-          "value": "sale"
+          "value": "shippingCharge"
         }
       },
       "_createdAt": {
@@ -367,42 +367,14 @@
         },
         "optional": true
       },
-      "description": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        },
-        "optional": true
-      },
-      "discountAmount": {
+      "price": {
         "type": "objectAttribute",
         "value": {
           "type": "number"
         },
         "optional": true
       },
-      "couponCode": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        },
-        "optional": true
-      },
-      "validFrom": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        },
-        "optional": true
-      },
-      "validUtil": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        },
-        "optional": true
-      },
-      "isActive": {
+      "visible": {
         "type": "objectAttribute",
         "value": {
           "type": "boolean"
@@ -453,21 +425,7 @@
         },
         "optional": true
       },
-      "clerkUserId": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        },
-        "optional": true
-      },
       "customerName": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        },
-        "optional": true
-      },
-      "customerEmail": {
         "type": "objectAttribute",
         "value": {
           "type": "string"
@@ -507,21 +465,7 @@
               },
               "optional": true
             },
-            "district": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "string"
-              },
-              "optional": true
-            },
-            "upazila": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "string"
-              },
-              "optional": true
-            },
-            "street": {
+            "address": {
               "type": "objectAttribute",
               "value": {
                 "type": "string"
@@ -589,6 +533,20 @@
               }
             }
           }
+        },
+        "optional": true
+      },
+      "shippingCharge": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "shippingPrice": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "number"
         },
         "optional": true
       },

@@ -1,3 +1,7 @@
+// ==========================================
+// lib/email.ts (Updated Interface & HTML)
+// ==========================================
+
 import { Resend } from 'resend'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
@@ -9,16 +13,17 @@ interface OrderEmailData {
   shippingAddress: {
     name: string
     phone: string
-    district: string
-    upazila: string
-    street: string
+    address: string
   }
   products: Array<{
     productName: string
     quantity: number
     price: number
   }>
-  totalPrice: number
+  subtotal: number // Products total without shipping
+  shippingCharge: string // Shipping method name
+  shippingPrice: number // Shipping cost
+  totalPrice: number // Subtotal + Shipping
   currency: string
   paymentMethod: string
   orderDate: string
@@ -59,7 +64,7 @@ function generateOrderEmailHTML(orderData: OrderEmailData): string {
     <tr>
       <td style="padding: 12px; border-bottom: 1px solid #e5e7eb;">${product.productName}</td>
       <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: center;">${product.quantity}</td>
-      <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: right;">${orderData.currency} ${product.price.toFixed(2)}</td>
+      <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: right;">${orderData.currency} ${(product.price * product.quantity).toFixed(2)}</td>
     </tr>
   `
     )
@@ -101,7 +106,7 @@ function generateOrderEmailHTML(orderData: OrderEmailData): string {
             </tr>
             <tr>
               <td style="padding: 8px 0; color: #6b7280;">Payment Method:</td>
-              <td style="padding: 8px 0;">${orderData.paymentMethod}</td>
+              <td style="padding: 8px 0; text-transform: uppercase;">${orderData.paymentMethod}</td>
             </tr>
           </table>
         </div>
@@ -114,7 +119,6 @@ function generateOrderEmailHTML(orderData: OrderEmailData): string {
               <td style="padding: 8px 0; color: #6b7280; width: 40%;">Name:</td>
               <td style="padding: 8px 0; font-weight: bold;">${orderData.customerName}</td>
             </tr>
-
             ${
               orderData.customerPhone
                 ? `
@@ -131,8 +135,7 @@ function generateOrderEmailHTML(orderData: OrderEmailData): string {
           <p style="margin: 5px 0; padding: 12px; background-color: #f9fafb; border-radius: 4px;">
             <strong>${orderData.shippingAddress.name}</strong><br>
             Phone: ${orderData.shippingAddress.phone}<br>
-            ${orderData.shippingAddress.street}<br>
-            ${orderData.shippingAddress.upazila}, ${orderData.shippingAddress.district}
+            ${orderData.shippingAddress.address}
           </p>
         </div>
 
@@ -144,19 +147,33 @@ function generateOrderEmailHTML(orderData: OrderEmailData): string {
               <tr style="background-color: #f9fafb;">
                 <th style="padding: 12px; text-align: left; border-bottom: 2px solid #e5e7eb; color: #6b7280; font-weight: 600;">Product</th>
                 <th style="padding: 12px; text-align: center; border-bottom: 2px solid #e5e7eb; color: #6b7280; font-weight: 600;">Qty</th>
-                <th style="padding: 12px; text-align: right; border-bottom: 2px solid #e5e7eb; color: #6b7280; font-weight: 600;">Price</th>
+                <th style="padding: 12px; text-align: right; border-bottom: 2px solid #e5e7eb; color: #6b7280; font-weight: 600;">Subtotal</th>
               </tr>
             </thead>
             <tbody>
               ${productRows}
             </tbody>
-            <tfoot>
-              <tr style="background-color: #f9fafb;">
-                <td colspan="2" style="padding: 15px; text-align: right; font-weight: bold; font-size: 16px;">Total:</td>
-                <td style="padding: 15px; text-align: right; font-weight: bold; font-size: 16px; color: #3b82f6;">${orderData.currency} ${orderData.totalPrice.toFixed(2)}</td>
-              </tr>
-            </tfoot>
           </table>
+
+          <!-- Order Summary -->
+          <div style="margin-top: 20px;">
+            <table style="width: 100%;">
+              <tr>
+                <td style="padding: 8px 0; text-align: right; color: #6b7280;">Subtotal:</td>
+                <td style="padding: 8px 0; text-align: right; width: 150px;">${orderData.currency} ${orderData.subtotal.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; text-align: right; color: #6b7280;">
+                  Shipping (${orderData.shippingCharge}):
+                </td>
+                <td style="padding: 8px 0; text-align: right;">${orderData.shippingPrice > 0 ? `${orderData.currency} ${orderData.shippingPrice.toFixed(2)}` : 'FREE'}</td>
+              </tr>
+              <tr style="border-top: 2px solid #e5e7eb;">
+                <td style="padding: 15px 0 0 0; text-align: right; font-weight: bold; font-size: 18px; color: #1f2937;">Total:</td>
+                <td style="padding: 15px 0 0 0; text-align: right; font-weight: bold; font-size: 18px; color: #3b82f6;">${orderData.currency} ${orderData.totalPrice.toFixed(2)}</td>
+              </tr>
+            </table>
+          </div>
         </div>
 
         <div style="background-color: #eff6ff; padding: 15px; border-radius: 8px; border-left: 4px solid #3b82f6;">

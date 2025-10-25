@@ -12,28 +12,44 @@ export default function ProductCard({
 }: {
   product: GET_PRODUCTS_QUERYResult[0]
 }) {
-  const exhaustive = product.stock === 0
+  const isOutOfStock = !product.stock || product.stock === 0
+  const isLowStock = !!product.stock && product.stock > 0 && product.stock <= 5
 
-  // ✅ Safe image handling (TS won't complain)
+  // Safe image handling
   const hasImage = !!(product.images && product.images.length > 0)
   const imageUrl = hasImage
     ? urlFor(product.images![0]).width(300).height(300).url()
-    : '/image/placeholder_image.jpg' // fallback image in /public
+    : '/image/placeholder_image.jpg'
 
   return (
     <div
-      data-exhaustive={exhaustive ? 'true' : undefined}
-      className="relative border border-zinc-100 flex data-[exhaustive]:opacity-60 data-[exhaustive]:grayscale flex-col group overflow-hidden bg-white rounded-md"
+      className={`relative border border-zinc-100 flex flex-col group overflow-hidden bg-white rounded-md ${
+        isOutOfStock ? 'opacity-60 grayscale' : ''
+      }`}
     >
       <Link
         href={`/products/${product.slug?.current}`}
         className="absolute inset-0 z-[1]"
         aria-label={`View ${product.name}`}
       />
+
       <div className="overflow-hidden relative aspect-[6/5]">
-        {exhaustive && (
-          <div className="absolute inset-0 z-10 bg-stone-500/80 grid place-content-center font-bold text-white text-xl sm:text-2xl">
-            <p>Out Of Stock</p>
+        {/* Out of Stock Overlay */}
+        {isOutOfStock && (
+          <div className="absolute inset-0 z-10 bg-black/70 grid place-content-center">
+            <div className="text-center">
+              <p className="font-bold text-white text-xl sm:text-2xl mb-1">
+                Out of Stock
+              </p>
+              <p className="text-white/80 text-sm">Notify when available</p>
+            </div>
+          </div>
+        )}
+
+        {/* Low Stock Badge */}
+        {isLowStock && (
+          <div className="absolute top-3 left-3 z-10 bg-orange-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
+            Only {product.stock} left!
           </div>
         )}
 
@@ -54,7 +70,7 @@ export default function ProductCard({
           href={`/products/${product.slug?.current}`}
           className="relative z-[2]"
         >
-          <h2 className=" flex-grow font-bold  text-md text-zinc-600">
+          <h2 className="flex-grow font-bold text-md text-zinc-600">
             {product.name}
           </h2>
         </Link>
@@ -63,10 +79,26 @@ export default function ProductCard({
           {formatPriceBDT(product.price)}
         </p>
 
-        <div className="flex gap-4 justify-between relative z-[2]">
-          <AddButtonProduct product={product} />
-          <BuyNowProduct product={product} />
+        {/* Stock Status */}
+        <div className="text-xs">
+          {isOutOfStock ? (
+            <span className="text-red-600 font-medium">Out of stock</span>
+          ) : isLowStock ? (
+            <span className="text-orange-600 font-medium">
+              Low stock - only {product.stock} left
+            </span>
+          ) : (
+            <span className="text-green-600 font-medium">Available stock</span>
+          )}
         </div>
+
+        {/* Action Buttons - Only show when in stock */}
+        {!isOutOfStock && (
+          <div className="flex gap-4 justify-between relative z-[2]">
+            <AddButtonProduct product={product} />
+            <BuyNowProduct product={product} />
+          </div>
+        )}
       </div>
     </div>
   )

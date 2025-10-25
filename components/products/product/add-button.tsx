@@ -18,13 +18,14 @@ export default function AddButtonProduct({ product }: Props) {
   if (!product) return null
 
   const addItem = useCartStore((state) => state.addItem)
+  const isOutOfStock = !product.stock || product.stock === 0
 
-  const outOfStock = product.stock === 0
+  // Don't render button if out of stock (handled by parent)
+  if (isOutOfStock) return null
 
   return (
     <Button
       variant={'outline'}
-      disabled={outOfStock}
       onClick={() => {
         addItem(product as unknown as Product)
         toast(
@@ -54,7 +55,7 @@ export default function AddButtonProduct({ product }: Props) {
       }}
       className="bg-sky-500 hover:bg-sky-600 hover:text-zinc-100 text-white rounded-full font-bold"
     >
-      {outOfStock ? 'Out of stock' : 'Add to cart'}
+      Add to cart
     </Button>
   )
 }

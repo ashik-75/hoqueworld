@@ -1,6 +1,7 @@
 import { Product } from '@/sanity.types'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+
 export interface CartItem {
   product: Product
   quantity: number
@@ -8,7 +9,7 @@ export interface CartItem {
 
 interface CartState {
   items: CartItem[]
-  addItem: (product: Product) => void
+  addItem: (product: Product) => boolean
   removeItem: (productId: string) => void
   clearCart: () => void
   getTotalPrice: () => number
@@ -21,8 +22,19 @@ const useCartStore = create<CartState>()(
     (set, get) => ({
       items: [],
 
-      // add item to cart
+      // add item to cart with stock validation
       addItem: (product) => {
+        const currentItem = get().items.find(
+          (item) => item.product._id === product._id
+        )
+        const currentQuantity = currentItem ? currentItem.quantity : 0
+        const productStock = product.stock ?? 0
+
+        // Check if adding one more item would exceed stock
+        if (currentQuantity >= productStock) {
+          return false // Cannot add, stock limit reached
+        }
+
         set((state) => {
           const alreadyInCart = state.items.find(
             (item) => item.product._id === product._id
@@ -39,6 +51,8 @@ const useCartStore = create<CartState>()(
             )
           }
         })
+
+        return true // Successfully added
       },
 
       // remove item from cart

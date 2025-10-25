@@ -50,7 +50,7 @@ export default function CartSheet() {
       <SheetTrigger asChild>
         <button
           title="Cart"
-          className="relative  hover:text-neutral-100 transition"
+          className="relative  hover:text-neutral-500 transition"
         >
           <GiShoppingCart size={24} />
           {totalItems > 0 && (

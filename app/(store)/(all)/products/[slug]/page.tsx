@@ -7,8 +7,9 @@ import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 
-export const dynamic = 'force-static'
-export const revalidate = 60
+// IMPORTANT: Reduce revalidation time to update stock faster
+export const dynamic = 'force-dynamic' // Changed to dynamic
+export const revalidate = 10 // Revalidate every 10 seconds (or 0 for always fresh)
 
 // ✅ Generate metadata for SEO
 export async function generateMetadata({

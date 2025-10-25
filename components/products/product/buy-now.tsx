@@ -22,7 +22,10 @@ export default function BuyNowProduct({ product }: Props) {
 
   if (!product) return null
 
-  const outOfStock = product.stock === 0
+  const isOutOfStock = !product.stock || product.stock === 0
+
+  // Don't render button if out of stock (handled by parent)
+  if (isOutOfStock) return null
 
   const handleBuyNow = async () => {
     setIsLoading(true)
@@ -33,11 +36,11 @@ export default function BuyNowProduct({ product }: Props) {
   return (
     <Button
       variant={'outline'}
-      disabled={outOfStock || isLoading}
+      disabled={isLoading}
       onClick={handleBuyNow}
-      className="rounded-full font-bold"
+      className="rounded-full font-bold text-zinc-500"
     >
-      {isLoading ? <Spinner /> : outOfStock ? 'Out of stock' : 'Buy Now'}
+      {isLoading ? <Spinner /> : 'Buy Now'}
     </Button>
   )
 }
