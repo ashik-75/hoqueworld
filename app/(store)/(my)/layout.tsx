@@ -5,5 +5,5 @@ export default function MyLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  return <div className="w-full max-w-7xl mx-auto">{children}</div>
+  return <div className="w-full max-w-7xl mx-auto p-5">{children}</div>
 }

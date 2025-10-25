@@ -153,7 +153,7 @@ export default async function ProductSlugPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="max-w-7xl mx-auto w-full bg-white space-y-10 py-10">
+      <div className="max-w-7xl mx-auto w-full  space-y-10 py-5 sm:py-10">
         <ProductSlug product={product} />
         <Suspense
           fallback={<div className="py-10">Loading related products...</div>}

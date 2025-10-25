@@ -23,7 +23,7 @@ export default function ProductCard({
   return (
     <div
       data-exhaustive={exhaustive ? 'true' : undefined}
-      className="relative shadow flex data-[exhaustive]:opacity-60 data-[exhaustive]:grayscale flex-col group overflow-hidden bg-white rounded-md"
+      className="relative border border-zinc-100 flex data-[exhaustive]:opacity-60 data-[exhaustive]:grayscale flex-col group overflow-hidden bg-white rounded-md"
     >
       <Link
         href={`/products/${product.slug?.current}`}
