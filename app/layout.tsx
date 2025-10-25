@@ -7,47 +7,47 @@ export const metadata: Metadata = {
   ),
 
   title: {
-    default: 'Jamuna Gadgets - Electronics & Tech Accessories Store',
-    template: '%s | Jamuna Gadgets'
+    default: 'Hoque World - Electronics & Tech Accessories Store',
+    template: '%s | Hoque World'
   },
 
   description:
-    'Shop the latest electronics, gadgets, and tech accessories at Jamuna Gadgets. Quality products with fast delivery across Bangladesh.',
+    'Shop the latest electronics, gadgets, and tech accessories at Hoque World. Quality products with fast delivery across Bangladesh.',
 
   keywords: [
     'electronics Bangladesh',
     'tech gadgets',
     'mobile accessories',
-    'Jamuna Gadgets',
+    'Hoque World',
     'buy electronics online',
     'tech store Dhaka'
   ],
 
   authors: [{ name: 'Ashik Rana', url: 'https://example.com' }],
 
-  creator: 'Jamuna Gadgets',
-  publisher: 'Jamuna Gadgets',
+  creator: 'Hoque World',
+  publisher: 'Hoque World',
 
   openGraph: {
     type: 'website',
     locale: 'en_US',
     url: '/',
-    siteName: 'Jamuna Gadgets',
-    title: 'Jamuna Gadgets - Electronics & Tech Accessories Store',
+    siteName: 'Hoque World',
+    title: 'Hoque World - Electronics & Tech Accessories Store',
     description: 'Shop the latest electronics, gadgets, and tech accessories.',
     images: [
       {
         url: '/hoque_og_image.png', // Add your OG image
         width: 1200,
         height: 630,
-        alt: 'Jamuna Gadgets'
+        alt: 'Hoque World'
       }
     ]
   },
 
   twitter: {
     card: 'summary_large_image',
-    title: 'Jamuna Gadgets',
+    title: 'Hoque World',
     description: 'Shop the latest electronics and tech accessories',
     images: ['/hoque_og_image.png']
   },
