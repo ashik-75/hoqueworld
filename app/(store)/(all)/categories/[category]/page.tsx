@@ -22,7 +22,7 @@ export default async function ProductsPage({
       <section className="w-full">
         <Suspense key={`${category}`}>
           {products.length ? (
-            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 mx-auto">
               {products.map((product) => (
                 <ProductCard product={product} key={product._id} />
               ))}
