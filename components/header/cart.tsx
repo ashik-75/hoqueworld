@@ -145,7 +145,7 @@ export default function CartSheet() {
             <button
               onClick={handleCheckout}
               disabled={isCheckingOut}
-              className="w-full bg-black text-white py-2 rounded-sm text-sm hover:bg-neutral-800 transition disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2"
+              className="w-full bg-sky-500 text-white py-2 rounded-sm text-sm hover:bg-sky-600 transition disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2"
             >
               {isCheckingOut ? (
                 <>

@@ -29,7 +29,7 @@ export default function CheckoutOrder({ shippingCharges }: CheckoutOrderProps) {
   const [isRedirecting, setIsRedirecting] = React.useState(false)
   const [paymentMethod, setPaymentMethod] = useState('')
   const [selectedShipping, setSelectedShipping] = useState<string>(
-    shippingCharges.length > 0 ? shippingCharges[0]._id : ''
+    shippingCharges.length > 0 ? shippingCharges[0]._id : 'free'
   )
 
   // Simplified form fields
@@ -59,6 +59,7 @@ export default function CheckoutOrder({ shippingCharges }: CheckoutOrderProps) {
 
   // Get selected shipping charge price
   const getShippingPrice = () => {
+    if (shippingCharges.length === 0) return 0
     const selected = shippingCharges.find((s) => s._id === selectedShipping)
     return selected ? selected.price : 0
   }
@@ -95,7 +96,8 @@ export default function CheckoutOrder({ shippingCharges }: CheckoutOrderProps) {
       return
     }
 
-    if (!selectedShipping) {
+    // Only validate shipping selection if there are shipping charges
+    if (shippingCharges.length > 0 && !selectedShipping) {
       alert('Please select a shipping method')
       return
     }
@@ -130,7 +132,7 @@ export default function CheckoutOrder({ shippingCharges }: CheckoutOrderProps) {
         status: 'pending',
         orderDate: new Date().toISOString(),
         paymentMethod: paymentMethod,
-        shippingCharge: selectedShippingCharge?.title || '',
+        shippingCharge: selectedShippingCharge?.title || 'Free Shipping',
         shippingPrice: getShippingPrice()
       }
 
@@ -246,7 +248,7 @@ export default function CheckoutOrder({ shippingCharges }: CheckoutOrderProps) {
           </div>
         </div>
 
-        {/* Shipping Method Section */}
+        {/* Shipping Method Section - Only show if there are shipping charges */}
         {shippingCharges.length > 0 && (
           <div className="mt-6 space-y-4">
             <h3 className="font-medium">Shipping Method *</h3>
@@ -317,7 +319,7 @@ export default function CheckoutOrder({ shippingCharges }: CheckoutOrderProps) {
         <button
           onClick={handleCheckout}
           disabled={isLoading}
-          className="w-full disabled:justify-center disabled:opacity-50 disabled:grayscale flex justify-center gap-2 items-center p-3 px-4 transition-all rounded-sm bg-lime-950 text-lime-50 mt-5"
+          className="w-full disabled:justify-center disabled:opacity-50 flex justify-center gap-2 items-center p-3 px-4 transition-all rounded-sm bg-sky-500 text-lime-50 mt-5"
         >
           {isLoading ? (
             <>

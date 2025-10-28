@@ -16,7 +16,7 @@ export default async function MainLayout({
   const { isEnabled } = await draftMode()
 
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>{/* your <link rel="stylesheet"> font links etc. */}</head>
       <body className="antialiased font-hellix  min-h-svh text-black bg-zinc-100">
         <NextTopLoader color="#ff9142" height={2} />
