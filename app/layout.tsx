@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -7,12 +8,12 @@ export const metadata: Metadata = {
   ),
 
   title: {
-    default: 'Hoque World - Electronics & Tech Accessories Store',
+    default: 'Hoque World - Tech Accessories Store',
     template: '%s | Hoque World'
   },
 
   description:
-    'Shop the latest electronics, gadgets, and tech accessories at Hoque World. Quality products with fast delivery across Bangladesh.',
+    'Discover premium electronics, smart gadgets, and tech accessories at Hoque World. Enjoy top-quality products, unbeatable prices, and fast nationwide delivery across Bangladesh',
 
   keywords: [
     'electronics Bangladesh',
@@ -43,8 +44,13 @@ export const metadata: Metadata = {
       }
     ],
     apple: [
-      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }
-    ]
+      {
+        url: '/image/favicon_io/apple-touch-icon.png',
+        sizes: '180x180',
+        type: 'image/png'
+      }
+    ],
+    shortcut: '/image/favicon_io/favicon.ico'
   },
 
   manifest: '/site.webmanifest',
@@ -95,8 +101,68 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
+  const organizationSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Hoque World',
+    url: process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000',
+    logo: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/image/favicon_io/favicon-32x32.png`,
+    description:
+      'Shop the latest electronics, gadgets, and tech accessories at Hoque World.',
+    address: {
+      '@type': 'PostalAddress',
+      addressCountry: 'BD',
+      addressLocality: 'Dhaka'
+    }
+  }
+
+  const websiteSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Hoque World',
+    url: process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'
+  }
+
   return (
     <html lang="en">
+      <head>
+        {/* Explicit favicon links for better browser support */}
+        <link rel="icon" href="/image/favicon_io/favicon.ico" sizes="any" />
+        <link
+          rel="icon"
+          href="/image/favicon_io/favicon-16x16.png"
+          type="image/png"
+          sizes="16x16"
+        />
+        <link
+          rel="icon"
+          href="/image/favicon_io/favicon-32x32.png"
+          type="image/png"
+          sizes="32x32"
+        />
+        <link
+          rel="apple-touch-icon"
+          href="/image/favicon_io/apple-touch-icon.png"
+        />
+
+        {/* Organization Schema */}
+        <Script
+          id="organization-schema"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationSchema)
+          }}
+        />
+
+        {/* Website Schema */}
+        <Script
+          id="website-schema"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(websiteSchema)
+          }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   )
