@@ -28,6 +28,27 @@ export const metadata: Metadata = {
   creator: 'Hoque World',
   publisher: 'Hoque World',
 
+  icons: {
+    icon: [
+      { url: '/image/favicon_io/favicon.ico' },
+      {
+        url: '/image/favicon_io/favicon-16x16.png',
+        sizes: '16x16',
+        type: 'image/png'
+      },
+      {
+        url: '/image/favicon_io/favicon-32x32.png',
+        sizes: '32x32',
+        type: 'image/png'
+      }
+    ],
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }
+    ]
+  },
+
+  manifest: '/site.webmanifest',
+
   openGraph: {
     type: 'website',
     locale: 'en_US',
@@ -37,7 +58,7 @@ export const metadata: Metadata = {
     description: 'Shop the latest electronics, gadgets, and tech accessories.',
     images: [
       {
-        url: '/hoque_og_image.png', // Add your OG image
+        url: '/hoque_og_image.png',
         width: 1200,
         height: 630,
         alt: 'Hoque World'
@@ -65,7 +86,7 @@ export const metadata: Metadata = {
   },
 
   verification: {
-    google: 'your-google-verification-code' // Add after Google Search Console setup
+    google: 'your-google-verification-code'
   }
 }
 
@@ -74,5 +95,9 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  return children
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  )
 }
