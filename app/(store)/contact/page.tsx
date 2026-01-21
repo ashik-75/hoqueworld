@@ -26,10 +26,10 @@ export default function ContactPage() {
           <div className="flex items-center justify-center space-x-3">
             <Phone className="w-6 h-6 text-zinc-800" />
             <Link
-              href="tel:+8801958027303"
+              href="tel:+8809649100014"
               className="text-lg text-zinc-800 hover:text-zinc-600 transition-colors"
             >
-              01958-027303
+              09649100014
             </Link>
           </div>
         </div>

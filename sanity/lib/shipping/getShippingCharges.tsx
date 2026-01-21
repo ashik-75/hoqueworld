@@ -1,5 +1,5 @@
 import { defineQuery } from 'next-sanity'
-import { sanityCdnFetch } from '../live'
+import { sanityFetch } from '../live'
 
 export const getShippingCharges = async ({
   visibleOnly = true
@@ -22,7 +22,7 @@ export const getShippingCharges = async ({
   `)
 
   try {
-    const shippingCharges = await sanityCdnFetch({
+    const shippingCharges = await sanityFetch({
       query: GET_SHIPPING_CHARGES_QUERY,
       params: {}
     })
