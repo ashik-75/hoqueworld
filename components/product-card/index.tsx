@@ -70,16 +70,18 @@ export default function ProductCard({ product, imagePath }: ProductCardProps) {
       </button>
 
       {/* Image */}
-      <div className="relative w-full h-48 bg-gray-50 overflow-hidden">
-        <Image
-          src={imageUrl}
-          alt={product.name}
-          fill
-          className="object-contain p-3 group-hover:scale-105 transition-transform duration-300"
-          onError={() => setImgError(true)}
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-        />
-      </div>
+      <Link href={`/products/${product.id}`} className="block">
+        <div className="relative w-full h-48 bg-gray-50 overflow-hidden">
+          <Image
+            src={imageUrl}
+            alt={product.name}
+            fill
+            className="object-contain p-3 group-hover:scale-105 transition-transform duration-300"
+            onError={() => setImgError(true)}
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          />
+        </div>
+      </Link>
 
       {/* Content */}
       <div className="p-4">
