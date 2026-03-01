@@ -1,7 +1,6 @@
-import ProductCard from '../product-card'
-import { ProductResponse } from './types'
-
 import axios from 'axios'
+import ProductsClient from './products-client'
+import { ProductResponse } from './types'
 
 async function getProducts(): Promise<ProductResponse> {
   try {
@@ -12,10 +11,10 @@ async function getProducts(): Promise<ProductResponse> {
           appKey: process.env.API_KEY as string,
           appSecret: process.env.API_SECRET as string,
           username: process.env.API_USERNAME as string
-        }
-      }
+        },
+        next: { revalidate: 60 }
+      } as any
     )
-
     return response.data
   } catch (error: any) {
     console.error(error.response?.data || error.message)
@@ -23,12 +22,16 @@ async function getProducts(): Promise<ProductResponse> {
   }
 }
 
-export default async function Products() {
+interface ProductsProps {
+  searchQuery?: string
+}
+
+export default async function Products({ searchQuery = '' }: ProductsProps) {
   let data: ProductResponse
 
   try {
     data = await getProducts()
-  } catch (error) {
+  } catch {
     return (
       <div className="flex items-center justify-center min-h-[300px]">
         <p className="text-red-500 text-sm">
@@ -49,32 +52,13 @@ export default async function Products() {
   }
 
   return (
-    <section className="px-4 py-8 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900">Products</h2>
-          <p className="text-sm text-gray-500 mt-1">
-            Showing {products.from}–{products.to} of {products.total} products
-          </p>
-        </div>
-      </div>
-
-      {/* Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-        {products.data.map((product) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-            imagePath={imagePath}
-          />
-        ))}
-      </div>
-
-      {/* Pagination info */}
-      <div className="mt-8 text-center text-sm text-gray-400">
-        Page {products.current_page} of {products.last_page}
-      </div>
-    </section>
+    <ProductsClient
+      products={products.data}
+      imagePath={imagePath}
+      total={products.total}
+      currentPage={products.current_page}
+      lastPage={products.last_page}
+      searchQuery={searchQuery}
+    />
   )
 }
