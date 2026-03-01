@@ -2,7 +2,6 @@ import { Category } from '@/sanity.types'
 import Image from 'next/image'
 import Link from 'next/link'
 import { FC } from 'react'
-import CategoryNavMenu from '../categories'
 
 const LeftHeader: FC<{ categories: Category[] }> = async ({ categories }) => {
   return (
@@ -16,8 +15,6 @@ const LeftHeader: FC<{ categories: Category[] }> = async ({ categories }) => {
           alt="Store logo"
         />
       </Link>
-
-      <CategoryNavMenu categories={categories} />
     </nav>
   )
 }

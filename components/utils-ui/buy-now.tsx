@@ -2,17 +2,12 @@
 
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
-import {
-  GET_PRODUCT_QUERYResult,
-  GET_PRODUCTS_QUERYResult,
-  Product
-} from '@/sanity.types'
-import useCartStore from '@/stores/cart.store'
+import useCartStore, { cartProductType } from '@/stores/cart.store'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 type Props = {
-  product: GET_PRODUCT_QUERYResult | GET_PRODUCTS_QUERYResult[0]
+  product: cartProductType
 }
 
 export default function BuyNowProduct({ product }: Props) {
@@ -29,8 +24,8 @@ export default function BuyNowProduct({ product }: Props) {
 
   const handleBuyNow = async () => {
     setIsLoading(true)
-    addItem(product as unknown as Product)
-    router.push('/checkout')
+    addItem(product)
+    router.push('/place-order')
   }
 
   return (
@@ -38,7 +33,9 @@ export default function BuyNowProduct({ product }: Props) {
       variant={'outline'}
       disabled={isLoading}
       onClick={handleBuyNow}
-      className="rounded-full font-bold text-zinc-500"
+      className="w-full py-2 rounded-xl text-sm font-semibold transition-all duration-200
+      bg-orange-600 text-white hover:bg-orange-700 active:scale-95
+      disabled:bg-gray-100 hover:text-white disabled:text-gray-400 disabled:cursor-not-allowed"
     >
       {isLoading ? <Spinner /> : 'Buy Now'}
     </Button>

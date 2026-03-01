@@ -26,6 +26,7 @@
     "@sanity/preview-url-secret": "^2.0.2",
     "@sanity/vision": "^3.63.0",
     "anni": "^1.1.16",
+    "axios": "^1.13.5",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "embla-carousel-react": "^8.6.0",

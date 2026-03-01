@@ -9,7 +9,6 @@ import {
 } from '@/components/ui/sheet'
 import { placeholderImage } from '@/lib/constant'
 import { formatPriceBDT } from '@/lib/utils'
-import { urlFor } from '@/sanity/lib/image'
 import useCartStore from '@/stores/cart.store'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -34,7 +33,7 @@ export default function CartSheet() {
     // Simulate a small delay to ensure UX feels smooth
     await new Promise((resolve) => setTimeout(resolve, 500))
     setOpen(false)
-    router.push('/checkout')
+    router.push('/place-order')
   }
 
   const handleOpenChange = (newOpen: boolean) => {
@@ -75,7 +74,7 @@ export default function CartSheet() {
             <ul className="divide-y divide-neutral-200">
               {items.map((item) => (
                 <li
-                  key={item.product._id}
+                  key={item.product.id}
                   className="flex gap-4 py-3 items-center"
                 >
                   <div className="w-[70px] h-[70px] overflow-hidden rounded">
@@ -83,8 +82,8 @@ export default function CartSheet() {
                       <img
                         className="w-24 h-24 object-cover rounded-md"
                         src={
-                          item.product.images && item.product.images.length > 0
-                            ? urlFor(item.product.images[0]).url()
+                          item.product.image
+                            ? item.product.image
                             : placeholderImage
                         }
                         alt={item.product.name || 'Product image'}
@@ -94,7 +93,7 @@ export default function CartSheet() {
 
                   <div className="flex-1">
                     <Link
-                      href={`/products/${item.product.slug?.current}`}
+                      href={`/products/${item.product.slug}`}
                       className="text-sm font-medium hover:underline"
                       onClick={() => setOpen(false)}
                     >
@@ -105,7 +104,7 @@ export default function CartSheet() {
                     </p>
                     <div className="flex items-center gap-2 mt-2">
                       <button
-                        onClick={() => removeItem(item.product._id)}
+                        onClick={() => removeItem(item.product.id)}
                         className="border rounded bg-black text-white p-1"
                         disabled={isCheckingOut}
                       >

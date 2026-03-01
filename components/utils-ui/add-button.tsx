@@ -1,17 +1,11 @@
 'use client'
 
 import { Button } from '@/components/ui/button'
-import {
-  GET_PRODUCT_QUERYResult,
-  GET_PRODUCTS_QUERYResult,
-  Product
-} from '@/sanity.types'
-import { urlFor } from '@/sanity/lib/image'
-import useCartStore from '@/stores/cart.store'
+import useCartStore, { cartProductType } from '@/stores/cart.store'
 import { toast } from 'anni'
 
 type Props = {
-  product: GET_PRODUCTS_QUERYResult[0] | GET_PRODUCT_QUERYResult
+  product: cartProductType
 }
 
 export default function AddButtonProduct({ product }: Props) {
@@ -27,14 +21,14 @@ export default function AddButtonProduct({ product }: Props) {
     <Button
       variant={'outline'}
       onClick={() => {
-        addItem(product as unknown as Product)
+        addItem(product)
         toast(
           <div className="flex items-center gap-2 p-2">
-            {product.images && product.images?.length > 0 && (
+            {product.image && (
               <div className="w-10 aspect-[10/8] rounded-md overflow-hidden">
                 <picture>
                   <img
-                    src={urlFor(product.images[0]).url()}
+                    src={product.image}
                     alt={product.name || 'Product image'}
                     className="w-full h-full object-cover"
                   />
@@ -53,7 +47,9 @@ export default function AddButtonProduct({ product }: Props) {
           }
         )
       }}
-      className="bg-sky-500 hover:bg-sky-600 hover:text-zinc-100 text-white rounded-full font-bold"
+      className="w-full py-2 rounded-xl text-sm font-semibold transition-all duration-200
+      bg-indigo-600 text-white hover:bg-indigo-700 active:scale-95 hover:text-white
+      disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
     >
       Add to cart
     </Button>

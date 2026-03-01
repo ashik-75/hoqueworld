@@ -11,6 +11,14 @@ const nextConfig: NextConfig = {
       {
         hostname: 'cdn.sanity.io',
         protocol: 'https'
+      },
+      {
+        hostname: 'cmp.banggomart.com',
+        protocol: 'https'
+      },
+      {
+        hostname: 'banggomart.com',
+        protocol: 'https'
       }
     ]
   }

@@ -1,15 +1,24 @@
-import { Product } from '@/sanity.types'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+export interface cartProductType {
+  id: string
+  price: number
+  stock: number
+  name: string
+  storeType?: 'dropship' | 'own'
+  image?: string
+  slug?: string
+}
+
 export interface CartItem {
-  product: Product
+  product: cartProductType
   quantity: number
 }
 
 interface CartState {
   items: CartItem[]
-  addItem: (product: Product) => boolean
+  addItem: (product: cartProductType) => boolean
   removeItem: (productId: string) => void
   clearCart: () => void
   getTotalPrice: () => number
@@ -25,7 +34,7 @@ const useCartStore = create<CartState>()(
       // add item to cart with stock validation
       addItem: (product) => {
         const currentItem = get().items.find(
-          (item) => item.product._id === product._id
+          (item) => item.product.id === product.id
         )
         const currentQuantity = currentItem ? currentItem.quantity : 0
         const productStock = product.stock ?? 0
@@ -37,7 +46,7 @@ const useCartStore = create<CartState>()(
 
         set((state) => {
           const alreadyInCart = state.items.find(
-            (item) => item.product._id === product._id
+            (item) => item.product.id === product.id
           )
 
           if (!alreadyInCart)
@@ -45,7 +54,7 @@ const useCartStore = create<CartState>()(
 
           return {
             items: state.items.map((item) =>
-              item.product._id === product._id
+              item.product.id === product.id
                 ? { ...item, quantity: item.quantity + 1 }
                 : item
             )
@@ -59,7 +68,7 @@ const useCartStore = create<CartState>()(
       removeItem: (productId) =>
         set((state) => ({
           items: state.items.reduce((acc, item) => {
-            if (item.product._id !== productId) acc.push(item)
+            if (item.product.id !== productId) acc.push(item)
             else if (item.quantity > 1)
               acc.push({ ...item, quantity: item.quantity - 1 })
             return acc
@@ -79,7 +88,7 @@ const useCartStore = create<CartState>()(
 
       // get item count
       getItemCount: (productId) => {
-        const item = get().items.find((item) => item.product._id === productId)
+        const item = get().items.find((item) => item.product.id === productId)
         return item ? item.quantity : 0
       },
 
